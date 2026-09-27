@@ -545,7 +545,8 @@ class DownloadJob < ApplicationJob
     finalized = false
     book = download.request.book
 
-    base_path = SettingsService.get(:ebook_output_path, default: "/ebooks")
+    # Comics go to the comic output folder; everything else to the ebook folder.
+    base_path = direct_download_output_path(book)
     destination_dir = PathTemplateService.build_destination(
       book,
       base_path: base_path,
@@ -618,6 +619,14 @@ class DownloadJob < ApplicationJob
       request: request,
       search_result: search_result
     )
+  end
+
+  def direct_download_output_path(book)
+    if book.comicbook?
+      SettingsService.get(:comicbook_output_path, default: "/comics")
+    else
+      SettingsService.get(:ebook_output_path, default: "/ebooks")
+    end
   end
 
   def infer_extension(url, search_result)
