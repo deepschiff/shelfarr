@@ -662,7 +662,7 @@ class DownloadJob < ApplicationJob
 
     nil
   rescue URI::InvalidURIError => error
-    RemoteResult::Failed.new(error)
+    nil
   end
 
   def infer_audiobook_extension(url, search_result)
@@ -705,7 +705,7 @@ class DownloadJob < ApplicationJob
 
     nil
   rescue URI::InvalidURIError => error
-    RemoteResult::Failed.new(error)
+    nil
   end
 
   def torrent_download_url?(url)
@@ -713,7 +713,7 @@ class DownloadJob < ApplicationJob
 
     File.extname(URI.parse(url.to_s).path).casecmp?(".torrent")
   rescue URI::InvalidURIError => error
-    RemoteResult::Failed.new(error)
+    false
   end
 
   def sanitize_filename(name)
@@ -1115,7 +1115,7 @@ class DownloadJob < ApplicationJob
       )
     end
   rescue EOFError, Errno::ENOENT, Errno::EACCES => error
-    RemoteResult::Failed.new(error)
+    false
   end
 
   def valid_audiobook_text?(path)
@@ -1133,7 +1133,7 @@ class DownloadJob < ApplicationJob
   def rejected_audiobook_text(error)
     return false if error.is_a?(EncodingError)
 
-    RemoteResult::Failed.new(error)
+    false
   end
 
   def valid_audiobook_signature?(path)
@@ -1141,7 +1141,7 @@ class DownloadJob < ApplicationJob
       valid_audiobook_io?(file, File.extname(path).delete(".").downcase)
     end
   rescue EOFError, Errno::ENOENT, Errno::EACCES => error
-    RemoteResult::Failed.new(error)
+    false
   end
 
   def valid_audiobook_io?(file, extension)
